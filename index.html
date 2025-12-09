@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{ t("site_title") }} — {{ t("nav_home") }}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+  <!-- Шапка -->
+  <header class="header">
+    <!-- Баннер -->
+    <div class="banner">
+      <img src="{{ url_for('static', filename='images/banner.jpg') }}" alt="Banner" class="banner-image">
+
+      </div>
+    </div>
+
+    <!-- Навигация -->
+    <nav class="nav-bar">
+      <ul class="nav-links">
+        <li>
+          <span class="lang-chooser">{{ t("nav_language") }}:
+            <a href="{{ url_for('set_language', lang='ru') }}">RU</a> |
+            <a href="{{ url_for('set_language', lang='en') }}">EN</a> |
+            <a href="{{ url_for('set_language', lang='cn') }}">CN</a>
+          </span>
+        </li>
+        <li><a href="{{ url_for('index') }}">{{ t("nav_home") }}</a></li>
+        {% if current_user %}
+          <li><a href="{{ url_for('profile') }}">{{ t("nav_profile") }}</a></li>
+          <li><a href="{{ url_for('logout') }}">{{ t("nav_logout") }}</a></li>
+        {% else %}
+          <li><a href="{{ url_for('login') }}">{{ t("nav_login") }}</a></li>
+          <li><a href="{{ url_for('register') }}">{{ t("nav_register") }}</a></li>
+        {% endif %}
+      </ul>
+    </nav>
+  </header>
+
+  <!-- Основной контент -->
+  <main class="main-content">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <ul class="flash-messages">
+          {% for category, message in messages %}
+            <li class="{{ category }}">{{ message }}</li>
+          {% endfor %}
+        </ul>
+      {% endif %}
+    {% endwith %}
+
+    <div class="welcome-box">
+      <div class="png">
+        <img src="{{ url_for('static', filename='images/banner.png') }}" alt="png" class="png-image">
+      
+        </div>
+      <p>{{ t("index_company_text") }}</p>
+
+      <p>
+        <a href="{{ url_for('cooperation') }}" class="btn-action">{{ t("cooperation_request") }}</a>
+      </p>
+    </div>
+  </main>
+
+</body>
+</html>

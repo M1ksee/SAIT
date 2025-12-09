@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="success-wrapper">
+  <img src="{{ url_for('static', filename='images/success_banner.jpg') }}" alt="Success Banner" class="success-banner" />
+  <h2>{{ t('success_title') }}</h2>
+  <p>{{ t('success_sub') }}</p>
+  <p><a href="{{ url_for('index') }}" class="btn-link">{{ t('back_home') }}</a></p>
+</div>
+{% endblock %}

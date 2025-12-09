@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{ t("site_title") }} — {{ t("login_title") }}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+  <header class="header mini-header">
+    <nav class="nav-bar">
+      <ul class="nav-links">
+        <li>
+          <span class="lang-chooser">{{ t("nav_select_language") }}
+            <a href="{{ url_for('set_language', lang='ru') }}">RU</a> |
+            <a href="{{ url_for('set_language', lang='en') }}">EN</a> |
+            <a href="{{ url_for('set_language', lang='cn') }}">CN</a>
+          </span>
+        </li>
+        <li><a href="{{ url_for('index') }}">{{ t("nav_home") }}</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main class="main-content">
+    <h2>{{ t("login_title") }}</h2>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <ul class="flash-messages">
+          {% for category, message in messages %}
+            <li class="{{ category }}">{{ message }}</li>
+          {% endfor %}
+        </ul>
+      {% endif %}
+    {% endwith %}
+
+    <form method="POST" action="{{ url_for('login') }}" class="simple-form">
+      <label for="email">{{ t("reg_email") }}:</label>
+      <input type="email" id="email" name="email" required>
+
+      <label for="password">{{ t("reg_password") }}:</label>
+      <input type="password" id="password" name="password" required>
+
+      <button type="submit" class="btn-submit">{{ t("login_button") }}</button>
+    </form>
+  </main>
+
+</body>
+</html>

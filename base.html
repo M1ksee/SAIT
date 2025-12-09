@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{ t('title') }}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+<header class="header">
+  <div class="header-content">
+    <div class="top-nav">
+      <!-- Левая часть: Лого или приветствие -->
+      <div class="logo-text">
+        {{ t('title') }}
+      </div>
+      <!-- Правая часть: язык + имя пользователя (или кнопка входа) -->
+      <div class="top-controls">
+        <div class="lang-switcher">
+          <span>{{ t('language_label') }}</span>
+          <select onchange="window.location.href='/set_lang/' + this.value">
+            <option value="ru" {% if session.get('lang') == 'ru' %}selected{% endif %}>{{ t('ru_label') }}</option>
+            <option value="en" {% if session.get('lang') == 'en' %}selected{% endif %}>{{ t('en_label') }}</option>
+            <option value="cn" {% if session.get('lang') == 'cn' %}selected{% endif %}>{{ t('cn_label') }}</option>
+          </select>
+        </div>
+
+        <div class="user-info">
+          {% if 'user_id' in session %}
+            <!-- Найдём пользователя по user_id, чтобы взять имя -->
+            {% if current_user %}
+            <span class="welcome-user">{{ current_user.full_name }}</span>
+          {% else %}
+            <a href="{{ url_for('login') }}" class="login-link">{{ t('login') }}</a>
+            <a href="{{ url_for('register') }}" class="register-link">{{ t('register') }}</a>
+          {% endif %}
+            <span class="welcome-user">{{ current_user.full_name }}</span>
+            <a href="{{ url_for('logout') }}" class="logout-link">{{ t('logout') }}</a>
+          {% else %}
+            <a href="{{ url_for('login') }}" class="login-link">{{ t('login') }}</a>
+            <a href="{{ url_for('register') }}" class="register-link">{{ t('register') }}</a>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- Здесь можно разместить баннер или картинку -->
+
+<main class="main-content">
+  <!-- Блок для вывода flash-сообщений (ошибки, успехи) -->
+  <div class="flash-messages">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <ul>
+        {% for category, message in messages %}
+          <li class="{{ category }}">{{ message }}</li>
+        {% endfor %}
+        </ul>
+      {% endif %}
+    {% endwith %}
+  </div>
+
+  {% block content %}{% endblock %}
+</main>
+
+<footer class="footer">
+  <p>{{ t('footer_text') }}</p>
+</footer>
+
+</body>
+</html>

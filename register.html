@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <title>{{ t("site_title") }} — {{ t("register_title") }}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+  <header class="header mini-header">
+    <nav class="nav-bar">
+      <ul class="nav-links">
+        <li>
+          <span class="lang-chooser">{{ t("nav_select_language") }}
+            <a href="{{ url_for('set_language', lang='ru') }}">RU</a> |
+            <a href="{{ url_for('set_language', lang='en') }}">EN</a> |
+            <a href="{{ url_for('set_language', lang='cn') }}">CN</a>
+          </span>
+        </li>
+        <li><a href="{{ url_for('index') }}">{{ t("nav_home") }}</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main class="main-content">
+    <h2>{{ t("register_title") }}</h2>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <ul class="flash-messages">
+          {% for category, message in messages %}
+            <li class="{{ category }}">{{ message }}</li>
+          {% endfor %}
+        </ul>
+      {% endif %}
+    {% endwith %}
+
+    <form method="POST" action="{{ url_for('register') }}" class="simple-form">
+      <label for="email">{{ t("reg_email") }}:</label>
+      <input type="email" id="email" name="email" required>
+
+      <label for="password">{{ t("reg_password") }}:</label>
+      <input type="password" id="password" name="password" required>
+
+      <label for="first_name">{{ t("reg_first_name") }}:</label>
+      <input type="text" id="first_name" name="first_name" required>
+
+      <label for="last_name">{{ t("reg_last_name") }}:</label>
+      <input type="text" id="last_name" name="last_name" required>
+
+      <label for="phone">{{ t("reg_phone") }}:</label>
+      <input type="tel" id="phone" name="phone">
+
+      <label for="about">{{ t("reg_about") }}:</label>
+      <textarea id="about" name="about"></textarea>
+
+      <button type="submit" class="btn-submit">{{ t("reg_button") }}</button>
+    </form>
+  </main>
+
+</body>
+</html>

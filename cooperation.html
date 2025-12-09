@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{ t("site_title") }} — {{ t("cooperation_title") }}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+  <header class="header mini-header">
+    <nav class="nav-bar">
+      <ul class="nav-links">
+        <li>
+          <span class="lang-chooser">{{ t("nav_select_language") }}
+            <a href="{{ url_for('set_language', lang='ru') }}">RU</a> |
+            <a href="{{ url_for('set_language', lang='en') }}">EN</a> |
+            <a href="{{ url_for('set_language', lang='cn') }}">CN</a>
+          </span>
+        </li>
+        <li><a href="{{ url_for('index') }}">{{ t("nav_home") }}</a></li>
+        {% if current_user %}
+          <li><a href="{{ url_for('profile') }}">{{ t("nav_profile") }}</a></li>
+          <li><a href="{{ url_for('logout') }}">{{ t("nav_logout") }}</a></li>
+        {% else %}
+          <li><a href="{{ url_for('login') }}">{{ t("nav_login") }}</a></li>
+          <li><a href="{{ url_for('register') }}">{{ t("nav_register") }}</a></li>
+        {% endif %}
+      </ul>
+    </nav>
+  </header>
+
+  <main class="main-content">
+    <h2>{{ t("cooperation_title") }}</h2>
+
+    <p>Здесь вы можете заполнить форму и отправить заявку на сотрудничество с нашей компанией. Мы свяжемся с вами в ближайшее время!</p>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <ul class="flash-messages">
+          {% for category, message in messages %}
+            <li class="{{ category }}">{{ message }}</li>
+          {% endfor %}
+        </ul>
+      {% endif %}
+    {% endwith %}
+
+    <!-- Обязательно enctype="multipart/form-data" для загрузки файлов -->
+    <form method="POST" action="{{ url_for('cooperation') }}" enctype="multipart/form-data" class="simple-form">
+      
+      <label for="city">Ваш город:</label>
+      <input type="text" id="city" name="city" placeholder="Москва" required>
+
+      <label for="phone_number">{{ t("coop_phone") }}:</label>
+      <input type="tel" id="phone_number" name="phone_number" placeholder="+7 (999) ...">
+
+      <label for="cooperation_type">{{ t("coop_type") }}:</label>
+      <select id="cooperation_type" name="cooperation_type">
+        <option value="Маркетинг">{{ t("coop_type_marketing") }}</option>
+        <option value="Закупки">{{ t("coop_type_procurement") }}</option>
+        <option value="Корпоративные заказы">{{ t("coop_type_corporate") }}</option>
+        <option value="Другое">{{ t("coop_type_other") }}</option>
+      </select>
+
+      <label for="message">{{ t("coop_message") }}:</label>
+      <textarea id="message" name="message"></textarea>
+
+      <label for="file">{{ t("coop_file") }}:</label>
+      <input type="file" id="file" name="file">
+
+      <button type="submit" class="btn-submit">{{ t("coop_submit_button") }}</button>
+    </form>
+  </main>
+
+</body>
+</html>

@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <title>{{ t("site_title") }} — {{ t("profile_title") }}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+  <header class="header mini-header">
+    <nav class="nav-bar">
+      <ul class="nav-links">
+        <li>
+          <span class="lang-chooser">{{ t("nav_select_language") }}
+            <a href="{{ url_for('set_language', lang='ru') }}">RU</a> |
+            <a href="{{ url_for('set_language', lang='en') }}">EN</a> |
+            <a href="{{ url_for('set_language', lang='cn') }}">CN</a>
+          </span>
+        </li>
+        <li><a href="{{ url_for('index') }}">{{ t("nav_home") }}</a></li>
+        <li><a href="{{ url_for('logout') }}">{{ t("nav_logout") }}</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main class="profile-content">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <ul class="flash-messages">
+          {% for category, message in messages %}
+            <li class="{{ category }}">{{ message }}</li>
+          {% endfor %}
+        </ul>
+      {% endif %}
+    {% endwith %}
+    
+    <div class="profile-info">
+      <img src="{{ url_for('static', filename='images/chiho_logo.png') }}" alt="Your avatar" class="profile-avatar">
+      <h2>{{ t("profile_title") }}</h2>
+      <p class="subtitle">{{ t("profile_subtitle") }}</p>
+      <h3>{{ current_user.first_name }} {{ current_user.last_name }}</h3>
+      <p><strong>{{ t("profile_email") }}:</strong> {{ current_user.email }}</p>
+      <p><strong>{{ t("profile_phone") }}:</strong> {{ current_user.phone_number or "—" }}</p>
+      <p><strong>{{ t("profile_about") }}:</strong> {{ current_user.about or "—" }}</p>
+    </div>
+
+    <hr>
+
+    {% if admin %}
+      <h3>{{ t("profile_requests_admin") }}</h3>
+      <!-- ФОРМА ФИЛЬТРА (method="GET") -->
+      <form method="GET" action="{{ url_for('profile') }}" class="filter-form">
+        <label>С даты:</label>
+        <input type="date" name="start_date" value="{{ start_date|default("") }}">
+        <label>По дату:</label>
+        <input type="date" name="end_date" value="{{ end_date|default("") }}">
+
+        <label>Город:</label>
+        <select name="city">
+          <option value="">Все города</option>
+          {% for c in all_cities %}
+            <option value="{{ c }}" {% if c == selected_city %}selected{% endif %}>{{ c }}</option>
+          {% endfor %}
+      </select>
+
+      <button type="submit">Применить фильтр</button>
+    </form>
+    {% else %}
+      <h3>{{ t("profile_requests") }}</h3>
+    {% endif %}
+
+    <table class="requests-table">
+      <thead>
+        <tr>
+          <th>Дата отправки</th>
+          <th>{{ t("table_id") }}</th>
+          <th>{{ t("table_sender") }}</th>
+          <th>Город</th>
+          <th>{{ t("table_phone") }}</th>
+          <th>{{ t("table_email") }}</th>
+          <th>{{ t("table_cooperation_type") }}</th>
+          <th>{{ t("table_msg") }}</th>
+          <th>{{ t("table_file") }}</th>
+          <th>{{ t("table_status") }}</th>
+          {% if admin %}
+          <th>{{ t("table_action") }}</th>
+          {% endif %}
+        </tr>
+      </thead>
+      <tbody>
+        {% for req in requests %}
+        <tr>
+          <td>{{ req.date_created.strftime("%Y-%m-%d %H:%M") if req.date_created else "" }}</td>
+          <td>{{ req.id }}</td>
+          <td>{{ req.sender_name }}</td>
+          <td>{{ req.city or "—" }}</td>
+          <td>{{ req.phone_number }}</td>
+          <td>{{ req.email }}</td>
+          <td>{{ req.cooperation_type }}</td>
+          <td>
+            <div class="message-cell">
+              {{ req.message }}
+            </div>
+          </td>
+          <td>
+            {% if req.filename %}
+              <a href="{{ url_for('uploaded_file', filename=req.filename) }}" target="_blank">
+                {{ req.filename }}
+              </a>
+            {% else %}
+              —
+            {% endif %}
+          </td>
+          <!-- Статус (переводим на текущий язык) -->
+          {% set st = req.status %}
+          <td>
+            {% if st == "отправлено" %}
+              {{ t("status_sent") }}
+            {% elif st == "рассматривается" %}
+              {{ t("status_inprogress") }}
+            {% elif st == "отклонено" %}
+              {{ t("status_declined") }}
+            {% elif st == "принято" %}
+              {{ t("status_accepted") }}
+            {% else %}
+              {{ st }}
+            {% endif %}
+          </td>
+          {% if admin %}
+          <td>
+            <form method="POST" style="display:inline;">
+              <input type="hidden" name="request_id" value="{{ req.id }}">
+              <select name="new_status" onchange="this.form.submit()">
+                <option value="отправлено" 
+                        {% if req.status == 'отправлено' %}selected{% endif %}>
+                  {{ t("status_sent") }}
+                </option>
+                <option value="рассматривается" 
+                        {% if req.status == 'рассматривается' %}selected{% endif %}>
+                  {{ t("status_inprogress") }}
+                </option>
+                <option value="отклонено" 
+                        {% if req.status == 'отклонено' %}selected{% endif %}>
+                  {{ t("status_declined") }}
+                </option>
+                <option value="принято" 
+                        {% if req.status == 'принято' %}selected{% endif %}>
+                  {{ t("status_accepted") }}
+                </option>
+              </select>
+            </form>
+
+            <form method="POST" style="display:inline;">
+              <input type="hidden" name="delete_id" value="{{ req.id }}">
+              <button type="submit" style="background:none; border:none; color:red; cursor:pointer;" title="Скрыть заявку">X</button>
+            </form>
+
+          </td>
+          {% endif %}
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </main>
+</body>
+</html>
